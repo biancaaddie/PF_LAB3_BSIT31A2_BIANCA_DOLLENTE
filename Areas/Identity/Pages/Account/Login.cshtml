@@ -1,0 +1,125 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Enter Greed Island";
+}
+
+<div class="auth-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7 col-sm-9">
+                <div class="auth-card slide-up">
+                    <!-- Greed Island decoration -->
+                    <div class="greed-card-decoration">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    
+                    <!-- Card Header -->
+                    <div class="auth-header">
+                        <h1 class="auth-title">
+                            <i class="auth-icon fas fa-sign-in-alt"></i>
+                            Welcome Back
+                        </h1>
+                        <p class="auth-subtitle">Enter the world of Greed Island</p>
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="auth-body">
+                        <form id="account" method="post">
+                            <!-- Validation Summary -->
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger fade-in" role="alert"></div>
+                            
+                            <!-- Email Field -->
+                            <div class="auth-form-group">
+                                <label asp-for="Input.Email" class="auth-label">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input asp-for="Input.Email" class="auth-input" autocomplete="username" 
+                                       aria-required="true" placeholder="Enter your email address" />
+                                <span asp-validation-for="Input.Email" class="validation-message"></span>
+                            </div>
+                            
+                            <!-- Password Field -->
+                            <div class="auth-form-group">
+                                <label asp-for="Input.Password" class="auth-label">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <input asp-for="Input.Password" class="auth-input" type="password" 
+                                       autocomplete="current-password" aria-required="true" 
+                                       placeholder="Enter your password" />
+                                <span asp-validation-for="Input.Password" class="validation-message"></span>
+                            </div>
+                            
+                            <!-- Remember Me -->
+                            <div class="auth-remember">
+                                <input class="auth-checkbox" asp-for="Input.RememberMe" type="checkbox" />
+                                <label asp-for="Input.RememberMe" class="auth-checkbox-label">
+                                    Keep me signed in on this device
+                                </label>
+                            </div>
+                            
+                            <!-- Login Button -->
+                            <button id="login-submit" type="submit" class="auth-btn">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Enter Greed Island
+                            </button>
+                        </form>
+                        
+                        <!-- Auth Links -->
+                        <div class="auth-links">
+                            <div class="mb-3">
+                                <a id="forgot-password" asp-page="./ForgotPassword" class="auth-link">
+                                    <i class="fas fa-question-circle me-1"></i>
+                                    Forgot your password?
+                                </a>
+                            </div>
+                            <div class="mb-2">
+                                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-link">
+                                    <i class="fas fa-user-plus me-1"></i>
+                                    Create a new Hunter account
+                                </a>
+                            </div>
+                            <div>
+                                <a id="resend-confirmation" asp-page="./ResendEmailConfirmation" class="auth-link">
+                                    <i class="fas fa-envelope-open me-1"></i>
+                                    Resend confirmation email
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- External Login Section (if available) -->
+                        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                        {
+                            <div class="auth-divider">
+                                <span class="auth-divider-text">OR</span>
+                            </div>
+                            
+                            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" 
+                                  method="post" class="text-center">
+                                <p class="mb-3 text-muted">
+                                    <i class="fas fa-users me-2"></i>
+                                    Use another service to enter
+                                </p>
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit" class="btn btn-outline-primary mb-2 w-100" 
+                                            name="provider" value="@provider.Name" 
+                                            title="Log in using your @provider.DisplayName account">
+                                        <i class="fab fa-@provider.Name.ToLower() me-2"></i>
+                                        Continue with @provider.DisplayName
+                                    </button>
+                                }
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}
