@@ -1,0 +1,371 @@
+@model PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.Card
+
+@{
+    ViewData["Title"] = "Edit Card - " + Model.Name;
+}
+
+<!-- TODO: Complete the Edit Card form implementation
+     INSTRUCTIONS FOR STUDENTS:
+     1. Create an edit form pre-populated with existing card data
+     2. Implement the same validation as the Create form
+     3. Show when the card was created and last updated
+     4. Add confirmation for major changes
+     5. Include preview of changes before saving
+     6. Maintain the same styling as Create form
+     
+     REQUIREMENTS:
+     - All fields pre-populated with current values
+     - Same validation rules as Create form
+     - Card Number uniqueness check (excluding current card)
+     - Show creation date and last updated information
+     - Preserve CreatedByUserId and CreatedDate
+     - Authorization check (only card creator can edit)
+-->
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            
+            <!-- Page Header -->
+            <div class="text-center mb-4">
+                <h1 class="greed-island-title">✏️ Edit Greed Island Card</h1>
+                <p class="lead">Modify your card details</p>
+            </div>
+
+            <!-- Current Card Preview -->
+            <!-- TODO: Students should show a small preview of the current card -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card bg-light">
+                        <div class="card-header">
+                            <h5 class="mb-0">📋 Current Card Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    @if (!string.IsNullOrEmpty(Model.CharacterImageUrl))
+                                    {
+                                        <img src="@Model.CharacterImageUrl" class="img-fluid rounded" alt="@Model.Name" style="max-height: 120px;">
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="height: 120px;">
+                                            No Image
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-md-9">
+                                    <h6><strong>@Model.Name</strong> (Card #@Model.CardNumber.ToString("00"))</h6>
+                                    <p><strong>Type:</strong> @(Model.CardType?.GetDisplayName() ?? "Not specified") | <strong>Rarity:</strong> @(Model.Rarity?.GetDisplayName() ?? "Not specified")</p>
+                                    <p class="text-muted small">@(Model.Description?.Substring(0, Math.Min(Model.Description?.Length ?? 0, 100)) ?? "")@((Model.Description?.Length ?? 0) > 100 ? "..." : "")</p>
+                                    <small class="text-muted">
+                                        Created: @Model.CreatedDate.ToString("MMM dd, yyyy")
+                                        @if (Model.LastUpdated.HasValue)
+                                        {
+                                            <span> | Last Updated: @Model.LastUpdated.Value.ToString("MMM dd, yyyy")</span>
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Edit Form Card -->
+            <div class="card greed-card-border shadow-lg">
+                <div class="card-header greed-card-header text-center">
+                    <h3 class="mb-0">🔧 Edit Card Details</h3>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- TODO: Students should implement the edit form with pre-populated values -->
+                    <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+                        <!-- Hidden fields to preserve data -->
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedByUserId" />
+                        <input type="hidden" asp-for="CreatedDate" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <div class="row">
+                            <!-- Card Name -->
+                            <div class="col-md-8 mb-3">
+                                <label asp-for="Name" class="form-label required-field">
+                                    🎴 Card Name
+                                </label>
+                                <input asp-for="Name" class="form-control greed-input" placeholder="Enter the card name" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                                <div class="form-text">Update the card name (max 100 characters)</div>
+                            </div>
+                            
+                            <!-- Card Number -->
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="CardNumber" class="form-label required-field">
+                                    🔢 Card Number
+                                </label>
+                                <input asp-for="CardNumber" class="form-control greed-input" type="number" min="1" max="99" />
+                                <span asp-validation-for="CardNumber" class="text-danger"></span>
+                                <div class="form-text">Numbers 1-99 only (must be unique)</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Rarity Selection -->
+                            <!-- TODO: Students should implement dropdown with current value selected -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Rarity" class="form-label required-field">
+                                    ⭐ Card Rarity
+                                </label>
+                                <select asp-for="Rarity" class="form-select greed-input">
+                                    @foreach (var rarity in Enum.GetValues<PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity>())
+                                    {
+                                        <option value="@rarity" selected="@(Model.Rarity == rarity)">@rarity.GetDisplayName()</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Rarity" class="text-danger"></span>
+                                <div class="form-text">Update the card rarity level</div>
+                            </div>
+                            
+                            <!-- Card Type Selection -->
+                            <!-- TODO: Students should implement dropdown with current value selected -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CardType" class="form-label required-field">
+                                    🎯 Card Type
+                                </label>
+                                <select asp-for="CardType" class="form-select greed-input">
+                                    @foreach (var type in Enum.GetValues<PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardType>())
+                                    {
+                                        <option value="@type" selected="@(Model.CardType == type)">@type.GetDisplayName()</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CardType" class="text-danger"></span>
+                                <div class="form-text">Update the card category</div>
+                            </div>
+                        </div>
+
+                        <!-- Character Image URL -->
+                        <!-- TODO: Students should add image URL input with current value -->
+                        <div class="mb-3">
+                            <label asp-for="CharacterImageUrl" class="form-label">
+                                🖼️ Character Image URL (Optional)
+                            </label>
+                            <input asp-for="CharacterImageUrl" class="form-control greed-input" placeholder="https://example.com/character-image.jpg" />
+                            <span asp-validation-for="CharacterImageUrl" class="text-danger"></span>
+                            <div class="form-text">Update the character image URL</div>
+                        </div>
+
+                        <!-- Card Description -->
+                        <!-- TODO: Students should implement description textarea with current value -->
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label required-field">
+                                📝 Card Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control greed-input" rows="4" 
+                                      placeholder="Describe the card's abilities, effects, or lore..." maxlength="500"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Update the card description and abilities</span>
+                                <span id="charCount" class="text-muted">@(Model.Description?.Length ?? 0)/500</span>
+                            </div>
+                        </div>
+
+                        <!-- Change Summary -->
+                        <!-- TODO: Students can add a change tracking section (bonus feature) -->
+                        <div class="mb-4">
+                            <div class="card bg-info bg-opacity-10 border-info">
+                                <div class="card-header bg-info bg-opacity-25">
+                                    <h6 class="mb-0">📝 Change Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-0 text-muted">Your changes will be saved and the "Last Updated" timestamp will be updated.</p>
+                                    <small class="text-muted">Original creation date and creator information will be preserved.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Buttons -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <div class="btn-group" role="group">
+                                    <button type="submit" class="btn btn-warning btn-lg">
+                                        💾 Save Changes
+                                    </button>
+                                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info btn-lg">
+                                        👁️ View Card
+                                    </a>
+                                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                        ❌ Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit Guidelines -->
+            <!-- TODO: Students should add helpful editing tips -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">📝 Editing Guidelines</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>✅ What You Can Change:</h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Card name and description</li>
+                                        <li>• Rarity and card type</li>
+                                        <li>• Character image URL</li>
+                                        <li>• Card number (if available)</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>🔒 What Stays the Same:</h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Original creation date</li>
+                                        <li>• Card creator information</li>
+                                        <li>• Card ID in the system</li>
+                                        <li>• Card ownership</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TODO: Students should add JavaScript for edit form enhancements -->
+<script>
+    // Character counter for description (initialize with current length)
+    document.addEventListener('DOMContentLoaded', function() {
+        const descriptionTextarea = document.querySelector('textarea[name="Description"]');
+        const charCountSpan = document.getElementById('charCount');
+        
+        if (descriptionTextarea && charCountSpan) {
+            // Update counter on input
+            descriptionTextarea.addEventListener('input', function() {
+                const currentLength = this.value.length;
+                charCountSpan.textContent = currentLength + '/500';
+                
+                if (currentLength > 450) {
+                    charCountSpan.classList.add('text-warning');
+                } else if (currentLength === 500) {
+                    charCountSpan.classList.add('text-danger');
+                    charCountSpan.classList.remove('text-warning');
+                } else {
+                    charCountSpan.classList.remove('text-warning', 'text-danger');
+                }
+            });
+        }
+        
+        // TODO: Students can add more JavaScript features here:
+        // - Change detection and confirmation
+        // - Live preview of changes
+        // - Form dirty checking
+        // - Auto-save functionality
+    });
+    
+    // Bootstrap form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+
+<!-- TODO: Students should use the same CSS as Create form -->
+<style>
+    .required-field::after {
+        content: ' *';
+        color: red;
+        font-weight: bold;
+    }
+    
+    .greed-input {
+        border: 2px solid #8B4513;
+        border-radius: 8px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    .greed-input:focus {
+        border-color: #2c5f41;
+        box-shadow: 0 0 0 0.2rem rgba(44, 95, 65, 0.25);
+    }
+    
+    .greed-card-border {
+        border: 3px solid #8B4513;
+        border-radius: 15px;
+        background: linear-gradient(145deg, #fefefe, #f8f9fa);
+    }
+    
+    .greed-card-header {
+        background: linear-gradient(45deg, #8B4513, #A0522D);
+        color: white;
+        border-bottom: 2px solid #654321;
+    }
+    
+    .greed-island-title {
+        color: #2c5f41;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        font-weight: bold;
+    }
+    
+    .form-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .btn-group .btn {
+        margin: 0 5px;
+    }
+    
+    .card-title {
+        color: #2c5f41;
+        font-weight: bold;
+    }
+    
+    /* Validation styles */
+    .was-validated .form-control:valid {
+        border-color: #28a745;
+    }
+    
+    .was-validated .form-control:invalid {
+        border-color: #dc3545;
+    }
+    
+    .was-validated .form-select:valid {
+        border-color: #28a745;
+    }
+    
+    .was-validated .form-select:invalid {
+        border-color: #dc3545;
+    }
+    
+    /* Character counter styling */
+    .text-warning {
+        color: #ffc107 !important;
+    }
+    
+    .text-danger {
+        color: #dc3545 !important;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

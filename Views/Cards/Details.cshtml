@@ -1,0 +1,293 @@
+@model PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.Card
+
+@{
+    ViewData["Title"] = "Card Details - " + Model.Name;
+}
+
+<!-- TODO: Complete the Card Details page implementation
+     INSTRUCTIONS FOR STUDENTS:
+     1. Display all card information in an attractive card-style layout
+     2. Style the page to resemble an actual Greed Island card
+     3. Show character image prominently if available
+     4. Display all card properties with proper formatting
+     5. Add action buttons for Edit/Delete (if user owns the card)
+     6. Include a Back to List button
+     
+     REQUIREMENTS:
+     - Large card display showing Name, Card Number, and Rarity prominently
+     - Character image should be displayed large and centered
+     - Description should be fully visible and well-formatted
+     - Card Type and creation info should be clearly shown
+     - Proper responsive design for mobile devices
+     - Authorization checks for edit/delete buttons
+-->
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            
+            <!-- Card Title Section -->
+            <div class="text-center mb-4">
+                <h1 class="greed-island-title">🃏 @Model.Name</h1>
+                <p class="lead">Card Details</p>
+            </div>
+
+            <!-- Main Card Display -->
+            <!-- TODO: Students should create a detailed card view that resembles actual Greed Island cards -->
+            <div class="card greed-island-card-large @GetRarityClass(Model.Rarity ?? CardRarity.D) shadow-lg">
+                
+                <!-- Card Header with Number and Rarity -->
+                <div class="card-header text-center greed-card-header-large">
+                    <div class="row align-items-center">
+                        <div class="col-4">
+                            <span class="badge bg-light text-dark p-2">
+                                Card No. @Model.CardNumber.ToString("00")
+                            </span>
+                        </div>
+                        <div class="col-4">
+                            <h2 class="mb-0 card-name-large">@Model.Name</h2>
+                        </div>
+                        <div class="col-4">
+                            <span class="badge bg-warning text-dark p-2">
+                                @(Model.Rarity?.GetDisplayName() ?? "Not specified")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Character Image Section -->
+                <!-- TODO: Students should implement proper image display with fallback -->
+                <div class="text-center p-3 greed-card-image-section">
+                    @if (!string.IsNullOrEmpty(Model.CharacterImageUrl))
+                    {
+                        <img src="@Model.CharacterImageUrl" class="img-fluid greed-card-image-large rounded" 
+                             alt="@Model.Name" onerror="this.src='/images/default-card-large.png';">
+                    }
+                    else
+                    {
+                        <div class="greed-card-image-placeholder-large d-flex align-items-center justify-content-center">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-image fa-3x mb-2"></i>
+                                <p>No character image available</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Card Information Section -->
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Card Type and Basic Info -->
+                        <div class="col-md-6">
+                            <h4 class="greed-section-title">📋 Card Information</h4>
+                            <ul class="list-unstyled greed-info-list">
+                                <li><strong>Type:</strong> <span class="badge bg-info">@(Model.CardType?.GetDisplayName() ?? "Not specified")</span></li>
+                                <li><strong>Rarity:</strong> <span class="badge @GetRarityBadgeClass(Model.Rarity ?? CardRarity.D)">@(Model.Rarity?.GetDisplayName() ?? "Not specified")</span></li>
+                                <li><strong>Card Number:</strong> #@Model.CardNumber.ToString("00")</li>
+                            </ul>
+                        </div>
+
+                        <!-- Creation Info -->
+                        <!-- TODO: Students should add creation and update information -->
+                        <div class="col-md-6">
+                            <h4 class="greed-section-title">📅 Card History</h4>
+                            <ul class="list-unstyled greed-info-list">
+                                <li><strong>Created:</strong> @Model.CreatedDate.ToString("MMMM dd, yyyy")</li>
+                                @if (Model.LastUpdated.HasValue)
+                                {
+                                    <li><strong>Last Updated:</strong> @Model.LastUpdated.Value.ToString("MMMM dd, yyyy")</li>
+                                }
+                                <li><strong>Status:</strong> <span class="badge bg-success">Active</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Card Description -->
+                    <!-- TODO: Students should format the description nicely -->
+                    <div class="mt-4">
+                        <h4 class="greed-section-title">📝 Card Description</h4>
+                        <div class="greed-description-box p-3">
+                            <p class="mb-0">@Model.Description</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <!-- TODO: Students should implement proper authorization for edit/delete buttons -->
+                <div class="card-footer text-center">
+                    <div class="btn-group" role="group">
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            ⬅️ Back to Collection
+                        </a>
+
+                        @if (User.Identity?.IsAuthenticated == true && Model.CreatedByUserId == User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier))
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-lg">
+                                ✏️ Edit Card
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-lg">
+                                🗑️ Delete Card
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Card Stats or Information -->
+            <!-- TODO: Students can add additional sections like card stats, abilities, etc. -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5>🎮 Greed Island Game System</h5>
+                            <p class="text-muted">
+                                This card is part of the legendary Greed Island game created by Ging Freecss and his team. 
+                                Each card has unique properties and can be used in various combinations to achieve different effects.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    // TODO: Students should implement helper methods for styling
+    private string GetRarityClass(PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity rarity)
+    {
+        return rarity switch
+        {
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.SS => "rarity-ss-large",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.S => "rarity-s-large", 
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.A => "rarity-a-large",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.B => "rarity-b-large",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.C => "rarity-c-large",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.D => "rarity-d-large",
+            _ => "rarity-default-large"
+        };
+    }
+
+    private string GetRarityBadgeClass(PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity rarity)
+    {
+        return rarity switch
+        {
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.SS => "bg-gradient-danger",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.S => "bg-gradient-warning", 
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.A => "bg-gradient-primary",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.B => "bg-gradient-info",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.C => "bg-gradient-success",
+            PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity.D => "bg-gradient-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<!-- TODO: Students should add custom CSS for the detailed card view -->
+<style>
+    .greed-island-card-large {
+        border: 3px solid #8B4513;
+        border-radius: 15px;
+        background: linear-gradient(145deg, #fefefe, #f0f0f0);
+        min-height: 600px;
+    }
+
+    .greed-card-header-large {
+        background: linear-gradient(45deg, #8B4513, #A0522D, #CD853F);
+        color: white;
+        border-bottom: 3px solid #654321;
+        padding: 1.5rem;
+    }
+
+    .card-name-large {
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .greed-card-image-large {
+        max-width: 100%;
+        max-height: 400px;
+        border: 3px solid #8B4513;
+        border-radius: 10px;
+    }
+
+    .greed-card-image-placeholder-large {
+        height: 300px;
+        background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+        border: 3px dashed #8B4513;
+        border-radius: 10px;
+    }
+
+    .greed-card-image-section {
+        background: linear-gradient(145deg, #fff, #f8f9fa);
+        border-bottom: 2px solid #ddd;
+    }
+
+    .greed-section-title {
+        color: #2c5f41;
+        border-bottom: 2px solid #2c5f41;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+
+    .greed-info-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .greed-description-box {
+        background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+        border: 2px solid #8B4513;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    /* Rarity-specific styling for large cards */
+    .rarity-ss-large { 
+        border-color: #FF1493; 
+        box-shadow: 0 0 30px rgba(255, 20, 147, 0.4);
+        background: linear-gradient(145deg, #fff0f5, #ffe4e6);
+    }
+    .rarity-s-large { 
+        border-color: #FFD700; 
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        background: linear-gradient(145deg, #fffbf0, #fff8e1);
+    }
+    .rarity-a-large { 
+        border-color: #9370DB; 
+        box-shadow: 0 0 30px rgba(147, 112, 219, 0.4);
+        background: linear-gradient(145deg, #f8f0ff, #f3e5f5);
+    }
+    .rarity-b-large { 
+        border-color: #4169E1; 
+        box-shadow: 0 0 30px rgba(65, 105, 225, 0.4);
+        background: linear-gradient(145deg, #f0f4ff, #e3f2fd);
+    }
+    .rarity-c-large { 
+        border-color: #32CD32; 
+        box-shadow: 0 0 30px rgba(50, 205, 50, 0.4);
+        background: linear-gradient(145deg, #f0fff0, #e8f5e8);
+    }
+    .rarity-d-large { 
+        border-color: #808080; 
+        box-shadow: 0 0 30px rgba(128, 128, 128, 0.4);
+        background: linear-gradient(145deg, #f8f8f8, #f0f0f0);
+    }
+
+    @@media (max-width: 768px) {
+        .card-name-large {
+            font-size: 1.8rem;
+        }
+        
+        .greed-card-header-large .row {
+            text-align: center;
+        }
+        
+        .greed-card-header-large .col-4 {
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>

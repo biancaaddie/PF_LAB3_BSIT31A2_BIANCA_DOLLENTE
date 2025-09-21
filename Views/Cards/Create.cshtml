@@ -1,0 +1,337 @@
+@model PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.Card
+
+@{
+    ViewData["Title"] = "Create New Card";
+}
+
+<!-- TODO: Complete the Create Card form implementation
+     INSTRUCTIONS FOR STUDENTS:
+     1. Create a comprehensive form for adding new Greed Island cards
+     2. Implement proper form validation with error messages
+     3. Add client-side validation for better user experience
+     4. Style the form to match the Greed Island theme
+     5. Include helpful hints and tooltips for each field
+     6. Add form preview functionality (bonus feature)
+     
+     REQUIREMENTS:
+     - All required fields should be clearly marked
+     - Dropdown selections for Rarity and Card Type
+     - Proper validation for Card Number (1-99, unique)
+     - URL validation for Character Image URL
+     - Text area for Description with character count
+     - Form should be responsive and user-friendly
+     - Include Cancel button to go back to Index
+-->
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            
+            <!-- Page Header -->
+            <div class="text-center mb-4">
+                <h1 class="greed-island-title">✨ Create New Greed Island Card</h1>
+                <p class="lead">Add a new card to your collection</p>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card greed-card-border shadow-lg">
+                <div class="card-header greed-card-header text-center">
+                    <h3 class="mb-0">🃏 New Card Creator</h3>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Display Success/Error Messages -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    
+                    <!-- TODO: Students should implement the complete form with proper validation -->
+                    <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                        <!-- Hidden fields for programmatically set values -->
+                        <input type="hidden" asp-for="CreatedByUserId" />
+                        <input type="hidden" asp-for="CreatedDate" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <div class="row">
+                            <!-- Card Name -->
+                            <div class="col-md-8 mb-3">
+                                <label asp-for="Name" class="form-label required-field">
+                                    🎴 Card Name
+                                </label>
+                                <input asp-for="Name" class="form-control greed-input" placeholder="Enter the card name (e.g., Angel's Breath)" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                                <div class="form-text">Give your card a unique and memorable name (max 100 characters)</div>
+                            </div>
+                            
+                            <!-- Card Number -->
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="CardNumber" class="form-label required-field">
+                                    🔢 Card Number
+                                </label>
+                                <input asp-for="CardNumber" class="form-control greed-input" type="number" min="1" max="99" placeholder="01" />
+                                <span asp-validation-for="CardNumber" class="text-danger"></span>
+                                <div class="form-text">Numbers 1-99 only</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Rarity Selection -->
+                            <!-- TODO: Students should implement dropdown for rarity selection -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Rarity" class="form-label required-field">
+                                    ⭐ Card Rarity
+                                </label>
+                                <select asp-for="Rarity" asp-items="Html.GetEnumSelectList<PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardRarity>()" class="form-select greed-input">
+                                    <option value="">-- Select Rarity --</option>
+                                </select>
+                                <span asp-validation-for="Rarity" class="text-danger"></span>
+                                <div class="form-text">SS is the rarest, D is the most common</div>
+                            </div>
+                            
+                            <!-- Card Type Selection -->
+                            <!-- TODO: Students should implement dropdown for card type selection -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CardType" class="form-label required-field">
+                                    🎯 Card Type
+                                </label>
+                                <select asp-for="CardType" asp-items="Html.GetEnumSelectList<PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.Models.CardType>()" class="form-select greed-input">
+                                    <option value="">-- Select Type --</option>
+                                </select>
+                                <span asp-validation-for="CardType" class="text-danger"></span>
+                                <div class="form-text">Choose the appropriate card category</div>
+                            </div>
+                        </div>
+
+                        <!-- Character Image URL -->
+                        <!-- TODO: Students should add image URL input with validation -->
+                        <div class="mb-3">
+                            <label asp-for="CharacterImageUrl" class="form-label">
+                                🖼️ Character Image URL (Optional)
+                            </label>
+                            <input asp-for="CharacterImageUrl" class="form-control greed-input" placeholder="https://example.com/character-image.jpg" />
+                            <span asp-validation-for="CharacterImageUrl" class="text-danger"></span>
+                            <div class="form-text">Enter a direct link to a Hunter x Hunter character image</div>
+                        </div>
+
+                        <!-- Card Description -->
+                        <!-- TODO: Students should implement description textarea with character counter -->
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label required-field">
+                                📝 Card Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control greed-input" rows="4" 
+                                      placeholder="Describe the card's abilities, effects, or lore..." maxlength="500"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Explain what this card does and its significance in the game</span>
+                                <span id="charCount" class="text-muted">0/500</span>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <!-- TODO: Students can implement live preview functionality (bonus feature) -->
+                        <div class="mb-4">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h5 class="mb-0">👁️ Card Preview</h5>
+                                </div>
+                                <div class="card-body text-center text-muted">
+                                    <p class="mb-0">Preview will appear here as you fill out the form</p>
+                                    <small>(This is a bonus feature for advanced students)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Buttons -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <div class="btn-group" role="group">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        ✨ Create Card
+                                    </button>
+                                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                        ❌ Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Helper Information Card -->
+            <!-- TODO: Students should add helpful tips for creating good cards -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">💡 Card Creation Tips</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>✅ Good Practices:</h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Use descriptive and unique names</li>
+                                        <li>• Choose appropriate rarity levels</li>
+                                        <li>• Write detailed descriptions</li>
+                                        <li>• Use high-quality character images</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>⚠️ Remember:</h6>
+                                    <ul class="list-unstyled">
+                                        <li>• Card numbers must be unique (1-99)</li>
+                                        <li>• SS rarity should be very rare</li>
+                                        <li>• Images should be Hunter x Hunter related</li>
+                                        <li>• Descriptions help other players understand the card</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TODO: Students should add client-side JavaScript for form enhancements -->
+<script>
+    // Character counter for description
+    document.addEventListener('DOMContentLoaded', function() {
+        const descriptionTextarea = document.querySelector('textarea[name="Description"]');
+        const charCountSpan = document.getElementById('charCount');
+        
+        if (descriptionTextarea && charCountSpan) {
+            descriptionTextarea.addEventListener('input', function() {
+                const currentLength = this.value.length;
+                charCountSpan.textContent = currentLength + '/500';
+                
+                if (currentLength > 450) {
+                    charCountSpan.classList.add('text-warning');
+                } else if (currentLength === 500) {
+                    charCountSpan.classList.add('text-danger');
+                    charCountSpan.classList.remove('text-warning');
+                } else {
+                    charCountSpan.classList.remove('text-warning', 'text-danger');
+                }
+            });
+        }
+        
+        // TODO: Students can add more JavaScript features here:
+        // - Live preview functionality
+        // - Image URL validation
+        // - Form validation enhancements
+        // - Auto-suggest card numbers
+    });
+    
+    // Bootstrap form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+
+<!-- TODO: Students should add custom CSS for the create form -->
+<style>
+    .required-field::after {
+        content: ' *';
+        color: red;
+        font-weight: bold;
+    }
+    
+    .greed-input {
+        border: 2px solid #8B4513;
+        border-radius: 8px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    .greed-input:focus {
+        border-color: #2c5f41;
+        box-shadow: 0 0 0 0.2rem rgba(44, 95, 65, 0.25);
+    }
+    
+    .greed-card-border {
+        border: 3px solid #8B4513;
+        border-radius: 15px;
+        background: linear-gradient(145deg, #fefefe, #f8f9fa);
+    }
+    
+    .greed-card-header {
+        background: linear-gradient(45deg, #8B4513, #A0522D);
+        color: white;
+        border-bottom: 2px solid #654321;
+    }
+    
+    .greed-island-title {
+        color: #2c5f41;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        font-weight: bold;
+    }
+    
+    .form-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .btn-group .btn {
+        margin: 0 5px;
+    }
+    
+    .card-title {
+        color: #2c5f41;
+        font-weight: bold;
+    }
+    
+    /* Validation styles */
+    .was-validated .form-control:valid {
+        border-color: #28a745;
+    }
+    
+    .was-validated .form-control:invalid {
+        border-color: #dc3545;
+    }
+    
+    .was-validated .form-select:valid {
+        border-color: #28a745;
+    }
+    
+    .was-validated .form-select:invalid {
+        border-color: #dc3545;
+    }
+    
+    /* Character counter styling */
+    .text-warning {
+        color: #ffc107 !important;
+    }
+    
+    .text-danger {
+        color: #dc3545 !important;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

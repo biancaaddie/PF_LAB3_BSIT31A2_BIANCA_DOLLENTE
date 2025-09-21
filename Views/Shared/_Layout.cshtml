@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Greed Island Card Manager</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PF_LAB3_BSIT31A2_BIANCA_DOLLENTE.styles.css" asp-append-version="true" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="greed-island-body">
+    <!-- TODO: Students should customize the navigation theme -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark greed-island-navbar shadow-lg">
+            <div class="container-fluid">
+                <!-- Brand -->
+                <a class="navbar-brand greed-island-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-gamepad me-2"></i>
+                    <span class="brand-text">Greed Island</span>
+                    <small class="brand-subtitle d-block">Card Manager</small>
+                </a>
+                
+                <!-- Mobile toggle -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- Navigation items -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link greed-nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-1"></i>Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link greed-nav-link" asp-controller="Cards" asp-action="Index">
+                                <i class="fas fa-layer-group me-1"></i>Card Collection
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link greed-nav-link" asp-controller="Cards" asp-action="Create">
+                                    <i class="fas fa-plus-circle me-1"></i>Create Card
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                    
+                    <!-- User authentication section -->
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle greed-nav-link" href="#" id="navbarDropdown" 
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-1"></i>@User.Identity?.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end greed-dropdown">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Cards" asp-action="Index"><i class="fas fa-layer-group me-2"></i>My Cards</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link greed-nav-link" asp-area="Identity" asp-page="/Account/Login">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link greed-nav-link" asp-area="Identity" asp-page="/Account/Register">
+                                    <i class="fas fa-user-plus me-1"></i>Register
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- TODO: Students should customize the footer -->
+    <footer class="greed-island-footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="footer-title">🎮 Greed Island Card Manager</h6>
+                    <p class="footer-text">Manage your Hunter x Hunter card collection</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="footer-text mb-1">&copy; 2025 - Created for educational purposes</p>
+                    <p class="footer-links">
+                        <a asp-controller="Home" asp-action="Privacy" class="footer-link">Privacy</a>
+                        <span class="mx-2">|</span>
+                        <a href="#" class="footer-link">About Hunter x Hunter</a>
+                        <span class="mx-2">|</span>
+                        <a href="#" class="footer-link">Contact</a>
+                    </p>
+                </div>
+            </div>
+            <hr class="footer-divider">
+            <div class="text-center">
+                <small class="footer-disclaimer">
+                    Hunter x Hunter and Greed Island are trademarks of Yoshihiro Togashi. This is a fan-made educational project.
+                </small>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

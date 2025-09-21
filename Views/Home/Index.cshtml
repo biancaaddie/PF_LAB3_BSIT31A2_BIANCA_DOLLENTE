@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Welcome to Greed Island";
+}
+
+<!-- TODO: Students should customize the home page content -->
+<div class="greed-island-home">
+    <!-- Hero Section -->
+    <div class="hero-section text-center mb-5">
+        <div class="hero-content">
+            <h1 class="hero-title display-3 mb-4">
+                <i class="fas fa-gamepad me-3"></i>
+                Welcome to Greed Island
+            </h1>
+            <p class="hero-subtitle lead mb-4">
+                The ultimate Hunter x Hunter card collection manager
+            </p>
+            <div class="hero-buttons">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Cards" asp-action="Index" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-layer-group me-2"></i>View My Collection
+                    </a>
+                    <a asp-controller="Cards" asp-action="Create" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Create New Card
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-user-plus me-2"></i>Join the Game
+                    </a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row features-section mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-layer-group fa-3x"></i>
+                </div>
+                <h4 class="feature-title">Manage Your Collection</h4>
+                <p class="feature-description">
+                    Organize and track your Hunter x Hunter cards with detailed information, 
+                    images, and rarity levels.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-plus-circle fa-3x"></i>
+                </div>
+                <h4 class="feature-title">Create Custom Cards</h4>
+                <p class="feature-description">
+                    Design your own Greed Island cards with custom names, descriptions, 
+                    and character images.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-search fa-3x"></i>
+                </div>
+                <h4 class="feature-title">Search & Filter</h4>
+                <p class="feature-description">
+                    Easily find specific cards using advanced search and filtering 
+                    by rarity, type, and other criteria.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Information Section -->
+    <div class="row game-info-section">
+        <div class="col-lg-8 mx-auto">
+            <div class="info-card p-5">
+                <h2 class="info-title text-center mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    About Greed Island
+                </h2>
+                <p class="info-description">
+                    Greed Island is a legendary video game in the Hunter x Hunter universe, 
+                    created by Ging Freecss and his team of Nen users. The game exists as both 
+                    a virtual world and a physical card collection system, where players can 
+                    obtain special cards with unique abilities and effects.
+                </p>
+                <p class="info-description">
+                    This card manager allows you to create and organize your own collection 
+                    of Greed Island cards, complete with:
+                </p>
+                <ul class="info-list">
+                    <li><strong>Rarity Levels:</strong> From SS (Super Rare) to D (Starter)</li>
+                    <li><strong>Card Types:</strong> Spell, Item, Character, and Event cards</li>
+                    <li><strong>Detailed Descriptions:</strong> Full card lore and abilities</li>
+                    <li><strong>Character Images:</strong> Visual representation of your cards</li>
+                    <li><strong>Personal Collection:</strong> Track cards you've created</li>
+                </ul>
+                
+                <div class="text-center mt-4">
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <p class="mb-3"><strong>Ready to start your collection?</strong></p>
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
+                            <i class="fas fa-gamepad me-2"></i>Begin Your Journey
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="mb-3"><strong>Welcome back, Hunter!</strong></p>
+                        <a asp-controller="Cards" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="fas fa-layer-group me-2"></i>Continue Your Collection
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
